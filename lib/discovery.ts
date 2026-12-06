@@ -156,9 +156,16 @@ export function buildOpenApiSpec(requestOrigin?: string) {
       },
     };
 
-    if (!tool.isFree) {
+    if (tool.isFree) {
+      operation.security = [];
+    } else {
       operation["x-payment-info"] = {
-        price: tool.priceUsd,
+        price: {
+          mode: "fixed",
+          currency: "USD",
+          amount: tool.priceUsd.replace(/^\$/, ""),
+        },
+        protocols: [{ x402: {} }],
         amountAtomic: tool.amountAtomic,
         currency: "USDC",
         asset: cfg.usdcAsset,
@@ -190,6 +197,8 @@ export function buildOpenApiSpec(requestOrigin?: string) {
       version: "0.1.0",
       description:
         "Keyless live-site AI crawler (robots.txt / llms.txt), GEO/AEO readiness, JSON-LD entity citation completeness, and competitor benchmark API payable per call in Base USDC via x402 v2.",
+      "x-guidance":
+        "Call GET /api/health or GET /api/pricing (free) to verify service readiness and pricing. Paid POST endpoints (/api/audit/crawlers $0.01, /api/audit/page $0.02, /api/audit/schema $0.01, /api/audit/compare $0.05) return HTTP 402 with Base Mainnet USDC (eip155:8453) PAYMENT-REQUIRED challenges; retry with PAYMENT-SIGNATURE via x402.",
       contact: {
         name: CANONICAL_BRAND.author,
         url: CANONICAL_BRAND.website,

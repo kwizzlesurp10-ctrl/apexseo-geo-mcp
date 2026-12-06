@@ -9,6 +9,7 @@ import { GET as pricingRoute } from "@/app/api/pricing/route";
 import { GET as mcpGetRoute, POST as mcpPostRoute } from "@/app/mcp/route";
 import { GET as mcpGlamaClaimGetRoute } from "@/app/mcp/.well-known/glama.json/route";
 import { findGeoTool } from "@/lib/catalog";
+import { buildOpenApiSpec } from "@/lib/discovery";
 import { CANONICAL_PAY_TO } from "@/lib/env";
 import { handleToolHttpRequest } from "@/lib/http-handler";
 import { handleMcpJsonRpc } from "@/lib/mcp-core";
@@ -298,5 +299,18 @@ describe("HTTP x402 Enforcement & Streamable MCP Server", () => {
     expect(glamaClaimRes.status).toBe(200);
     const glamaClaimJson = await glamaClaimRes.json();
     expect(glamaClaimJson.claim).toBe("glama_claim_cDkoeQzE_Pr9_A1lGY71xgeDoaY7xZSI");
+  });
+
+  it("declares security: [] on free OpenAPI routes and x402 v2 payment metadata on paid routes", () => {
+    const spec = buildOpenApiSpec("https://apexseo-geo-mcp.vercel.app") as {
+      info: Record<string, unknown>;
+      paths: Record<string, Record<string, Record<string, unknown>>>;
+    };
+    expect(typeof spec.info["x-guidance"]).toBe("string");
+    expect(spec.paths["/api/health"].get.security).toEqual([]);
+    expect(spec.paths["/api/pricing"].get.security).toEqual([]);
+    const paid = spec.paths["/api/audit/crawlers"].post["x-payment-info"] as Record<string, unknown>;
+    expect(paid.price).toEqual({ mode: "fixed", currency: "USD", amount: "0.01" });
+    expect(paid.protocols).toEqual([{ x402: {} }]);
   });
 });
