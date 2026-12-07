@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexSEO — GEO & AI-Crawler Audit MCP (Architectural Console)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg-paper: #f5f5f0;
+      --ink: #0f172a;
+      --accent: #2563eb;
+      --emerald: #059669;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Architectural Solid Cards (Opposite of Glassmorphic: opaque, sharp borders, hard offset shadow) */
+    .solid-card {
+      background-color: #ffffff;
+      border: 2px solid #0f172a;
+      box-shadow: 4px 4px 0px #0f172a;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .solid-card-interactive:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px #0f172a;
+    }
+
+    .brutal-btn {
+      border: 2px solid #0f172a;
+      box-shadow: 3px 3px 0px #0f172a;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .brutal-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #0f172a;
+    }
+    .brutal-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #0f172a;
+    }
+
+    /* Animations */
+    @keyframes slideUpReveal {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .reveal-anim {
+      animation: slideUpReveal 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes scanSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
+    .scan-bar {
+      animation: scanSweep 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+    .live-dot {
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+
+    .gauge-arc {
+      transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+
+    /* Subtle dot-grid architectural paper texture */
+    .paper-grid {
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="paper-grid antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 text-white border-2 border-slate-900 px-4 py-3 text-xs font-semibold shadow-[4px_4px_0px_#2563eb]">
+    <i data-lucide="check-square" class="h-4 w-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-msg">Copied</span>
+  </div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- ==================== LEFT VERTICAL SIDEBAR RAIL ==================== -->
+    <aside class="lg:w-72 shrink-0 bg-white border-b-2 lg:border-b-0 lg:border-r-2 border-slate-900 flex flex-col justify-between z-30">
+      <div>
+        <!-- Brand Header -->
+        <div class="p-5 border-b-2 border-slate-900 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="h-10 w-10 bg-blue-600 border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] flex items-center justify-center text-white font-mono font-bold text-lg">
+              A
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-black tracking-tight text-slate-900 text-base">APEXSEO</span>
+                <span class="bg-slate-900 text-white font-mono text-[10px] px-1.5 py-0.5 font-bold">v0.1.2</span>
+              </div>
+              <p class="text-[11px] font-medium text-slate-600">GEO &amp; AI-Crawler MCP</p>
+            </div>
+          </div>
+          <button id="mobile-nav-toggle" class="lg:hidden brutal-btn bg-white p-2 text-slate-900" aria-label="Toggle navigation">
+            <i data-lucide="menu" class="h-5 w-5"></i>
+          </button>
+        </div>
+
+        <!-- Sidebar Navigation -->
+        <nav id="sidebar-nav" class="hidden lg:block p-4 space-y-2" aria-label="Primary sections">
+          <button data-view="telemetry" class="side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 text-left text-xs font-bold border-2 border-slate-900 bg-blue-600 text-white shadow-[3px_3px_0px_#0f172a] transition-all">
+            <span class="flex items-center gap-2.5"><i data-lucide="activity" class="h-4 w-4"></i>Live Endpoint Probe</span>
+            <span class="font-mono text-[10px] opacity-80">01</span>
+          </button>
+          <button data-view="x402" class="side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 text-left text-xs font-bold border-2 border-transparent hover:border-slate-900 text-slate-800 transition-all">
+            <span class="flex items-center gap-2.5"><i data-lucide="zap" class="h-4 w-4"></i>Live x402 Quote</span>
+            <span class="font-mono text-[10px] opacity-60">02</span>
+          </button>
+          <button data-view="parser" class="side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 text-left text-xs font-bold border-2 border-transparent hover:border-slate-900 text-slate-800 transition-all">
+            <span class="flex items-center gap-2.5"><i data-lucide="bot" class="h-4 w-4"></i>robots.txt &amp; 9-Bot Parser</span>
+            <span class="font-mono text-[10px] opacity-60">03</span>
+          </button>
+          <button data-view="catalog" class="side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 text-left text-xs font-bold border-2 border-transparent hover:border-slate-900 text-slate-800 transition-all">
+            <span class="flex items-center gap-2.5"><i data-lucide="layers" class="h-4 w-4"></i>MCP Tools (6) &amp; Setup</span>
+            <span class="font-mono text-[10px] opacity-60">04</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Live Connection & Audience Mode -->
+      <div class="hidden lg:block p-4 border-t-2 border-slate-900 space-y-3 bg-slate-50">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-700">Live Server</span>
+          <span id="sidebar-status-badge" class="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-slate-700">
+            <span id="sidebar-status-dot" class="h-2 w-2 rounded-full bg-amber-500 live-dot"></span>
+            <span id="sidebar-status-text">Checking...</span>
+          </span>
+        </div>
+        <div class="text-[11px] font-mono text-slate-600 break-all bg-white border border-slate-300 p-2">
+          https://apexseo-geo-mcp.vercel.app/mcp
+        </div>
+        <button id="mode-switch-btn" class="brutal-btn w-full bg-white py-2 px-3 text-xs font-bold text-slate-900 flex items-center justify-between">
+          <span>View Mode</span>
+          <span id="mode-switch-label" class="font-mono text-blue-600">HUMAN</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+
+      <!-- VIEW 1: LIVE ENDPOINT PROBE (ZERO MOCK) -->
+      <section id="panel-telemetry" class="workspace-panel space-y-6 reveal-anim">
+        <div class="solid-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 bg-blue-50 border border-blue-600 px-2.5 py-0.5 text-[11px] font-mono font-bold text-blue-700">
+              MCP 2025-03-26 · STREAMABLE HTTP · BASE MAINNET (eip155:8453)
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+              Live ApexSEO Telemetry &amp; Pricing Manifest
+            </h1>
+            <p class="text-sm text-slate-600">
+              Executes real <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 border border-slate-300">fetch()</code> requests against <code class="font-mono text-xs text-blue-700">apexseo-geo-mcp.vercel.app</code> — zero simulated data.
+            </p>
+          </div>
+          <button id="probe-live-btn" class="brutal-btn bg-blue-600 text-white px-5 py-3 text-xs font-bold uppercase tracking-wider flex items-center gap-2 shrink-0">
+            <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+            <span>Ping Live Endpoints</span>
+          </button>
+        </div>
+
+        <!-- Animated Scan Progress Bar (shown while fetching) -->
+        <div id="probe-loader" class="hidden h-2 w-full bg-slate-200 border border-slate-900 overflow-hidden">
+          <div class="h-full w-1/3 bg-blue-600 scan-bar"></div>
+        </div>
+
+        <!-- Live KPI Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="solid-card solid-card-interactive p-5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">GET /api/health</p>
+            <p id="live-health-status" class="mt-2 font-mono text-2xl font-black text-slate-900">—</p>
+            <p id="live-health-latency" class="mt-1 text-xs font-mono text-slate-600">Awaiting live probe</p>
+          </div>
+          <div class="solid-card solid-card-interactive p-5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">GET /api/pricing</p>
+            <p id="live-pricing-status" class="mt-2 font-mono text-2xl font-black text-slate-900">—</p>
+            <p id="live-pricing-meta" class="mt-1 text-xs font-mono text-slate-600">Base USDC manifest</p>
+          </div>
+          <div class="solid-card solid-card-interactive p-5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Settlement Rail</p>
+            <p class="mt-2 font-mono text-2xl font-black text-emerald-700">x402 USDC</p>
+            <p class="mt-1 text-xs font-mono text-slate-600">eip155:8453 · $0.01–$0.05</p>
+          </div>
+        </div>
+
+        <!-- Live JSON Output Split -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="solid-card p-5 space-y-3">
+            <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2.5">
+              <h2 class="text-sm font-black uppercase tracking-wide text-slate-900">Live /api/health Response</h2>
+              <button id="copy-health-json" class="text-xs font-mono font-bold text-blue-600 hover:underline">Copy JSON</button>
+            </div>
+            <pre id="live-health-json" class="max-h-72 overflow-auto bg-slate-950 text-emerald-300 p-4 font-mono text-xs leading-relaxed border border-slate-900">Click "Ping Live Endpoints" to fetch live server telemetry...</pre>
+          </div>
+
+          <div class="solid-card p-5 space-y-3">
+            <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2.5">
+              <h2 class="text-sm font-black uppercase tracking-wide text-slate-900">Live /api/pricing Response</h2>
+              <button id="copy-pricing-json" class="text-xs font-mono font-bold text-blue-600 hover:underline">Copy JSON</button>
+            </div>
+            <pre id="live-pricing-json" class="max-h-72 overflow-auto bg-slate-950 text-cyan-300 p-4 font-mono text-xs leading-relaxed border border-slate-900">Click "Ping Live Endpoints" to fetch live x402 pricing manifest...</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: LIVE x402 QUOTE DISPATCHER -->
+      <section id="panel-x402" class="workspace-panel hidden space-y-6 reveal-anim">
+        <div class="solid-card p-6 space-y-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">Live x402 Payment Challenge Inspector</h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Dispatch a real <code class="font-mono text-xs bg-slate-100 px-1 border border-slate-300">POST</code> request to any paid ApexSEO audit endpoint to inspect the live <code class="font-mono text-xs text-amber-700 font-bold">HTTP 402 Payment Required</code> quote and Base USDC settlement parameters.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-5">
+              <label for="x402-target-url" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Target Website URL</label>
+              <input id="x402-target-url" type="url" value="https://kwizzlesurp.com" placeholder="https://example.com"
+                class="w-full border-2 border-slate-900 bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+            <div class="md:col-span-4">
+              <label for="x402-endpoint-select" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Paid Audit Endpoint</label>
+              <select id="x402-endpoint-select" class="w-full border-2 border-slate-900 bg-white px-3 py-2.5 font-mono text-sm text-slate-900 focus:outline-none">
+                <option value="/api/audit/crawlers">POST /api/audit/crawlers ($0.01)</option>
+                <option value="/api/audit/schema">POST /api/audit/schema ($0.01)</option>
+                <option value="/api/audit/page">POST /api/audit/page ($0.02)</option>
+                <option value="/api/audit/compare">POST /api/audit/compare ($0.05)</option>
+              </select>
+            </div>
+            <div class="md:col-span-3 flex items-end">
+              <button id="dispatch-x402-btn" class="brutal-btn w-full bg-amber-400 text-slate-900 py-2.5 px-4 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2">
+                <i data-lucide="send" class="h-4 w-4"></i>
+                <span>Dispatch Live POST</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="x402-result-box" class="border-2 border-slate-900 bg-slate-50 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-700">Live HTTP Response</span>
+              <span id="x402-http-badge" class="font-mono text-xs font-bold px-2 py-0.5 bg-slate-200 border border-slate-900">Ready</span>
+            </div>
+            <pre id="x402-response-pre" class="max-h-80 overflow-auto bg-slate-950 text-amber-200 p-4 font-mono text-xs leading-relaxed">Select an endpoint and click "Dispatch Live POST" to inspect the real HTTP 402 response.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: DETERMINISTIC ROBOTS.TXT & 9-BOT PARSER -->
+      <section id="panel-parser" class="workspace-panel hidden space-y-6 reveal-anim">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Live robots.txt Editor & 9-Bot Toggles -->
+          <div class="lg:col-span-7 solid-card p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-slate-900 pb-3">
+              <div>
+                <h2 class="text-lg font-black text-slate-900">Deterministic robots.txt &amp; 9-Bot Analyzer</h2>
+                <p class="text-xs text-slate-600">Paste any real <code class="font-mono">robots.txt</code> or toggle bots below—100% deterministic client-side parsing.</p>
+              </div>
+              <div class="flex gap-2">
+                <button id="allow-all-bots-btn" class="brutal-btn bg-emerald-500 text-white px-2.5 py-1 text-[11px] font-bold">Allow All 9</button>
+                <button id="copy-robots-output" class="brutal-btn bg-white text-slate-900 px-2.5 py-1 text-[11px] font-bold">Copy robots.txt</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="robots-editor" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Live robots.txt Input (Editable)</label>
+              <textarea id="robots-editor" rows="7" class="w-full border-2 border-slate-900 bg-slate-950 text-emerald-300 p-3 font-mono text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-600">User-agent: *
+Allow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /</textarea>
+            </div>
+
+            <!-- 9-Bot Interactive Matrix -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase text-slate-700">Parsed AI Crawler Permissions (Click to Toggle)</span>
+                <span id="parsed-bot-summary" class="font-mono text-xs font-bold text-blue-700">7/9 Allowed</span>
+              </div>
+              <div id="parsed-bots-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Animated SVG Readiness Gauge & Chart.js Breakdown -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="solid-card p-5 flex items-center justify-between gap-4">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Crawler Readiness</p>
+                <p id="parser-score-text" class="text-4xl font-black text-slate-900 mt-1">78<span class="text-lg text-slate-400">/100</span></p>
+                <p id="parser-score-label" class="text-xs font-bold text-emerald-700 mt-1">Deterministic Score</p>
+              </div>
+              <svg class="h-24 w-24 -rotate-90 shrink-0" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e2e8f0" stroke-width="10" fill="none" />
+                <circle id="gauge-circle" class="gauge-arc" cx="50" cy="50" r="40" stroke="#2563eb" stroke-width="10" fill="none"
+                  stroke-dasharray="251.2" stroke-dashoffset="55" stroke-linecap="butt" />
+              </svg>
+            </div>
+
+            <div class="solid-card p-5 space-y-3">
+              <h3 class="text-sm font-black uppercase text-slate-900">Bot Access Distribution</h3>
+              <div class="relative h-72 w-full">
+                <canvas id="botAccessChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: MCP TOOLS (6) & CLIENT SETUP -->
+      <section id="panel-catalog" class="workspace-panel hidden space-y-6 reveal-anim">
+        <div class="solid-card p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-slate-900 pb-3">
+            <div>
+              <h2 class="text-xl font-black text-slate-900">6 Verified MCP Tools</h2>
+              <p class="text-xs text-slate-600">Streamable HTTP · <code class="font-mono text-blue-700">https://apexseo-geo-mcp.vercel.app/mcp</code></p>
+            </div>
+            <div class="flex gap-2">
+              <button data-cat-filter="all" class="cat-filter-btn brutal-btn bg-slate-900 text-white px-3 py-1 text-xs font-bold">All (6)</button>
+              <button data-cat-filter="free" class="cat-filter-btn brutal-btn bg-white text-slate-900 px-3 py-1 text-xs font-bold">Free (2)</button>
+              <button data-cat-filter="paid" class="cat-filter-btn brutal-btn bg-white text-slate-900 px-3 py-1 text-xs font-bold">x402 Paid (4)</button>
+            </div>
+          </div>
+          <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Client Setup Config Generator -->
+        <div class="solid-card p-6 space-y-4">
+          <h3 class="text-lg font-black text-slate-900">One-Click Client Configuration</h3>
+          <div class="flex flex-wrap gap-2">
+            <button data-setup="claude-code" class="setup-btn brutal-btn bg-blue-600 text-white px-3.5 py-1.5 text-xs font-bold">Claude Code</button>
+            <button data-setup="cursor" class="setup-btn brutal-btn bg-white text-slate-900 px-3.5 py-1.5 text-xs font-bold">Cursor</button>
+            <button data-setup="vscode" class="setup-btn brutal-btn bg-white text-slate-900 px-3.5 py-1.5 text-xs font-bold">VS Code</button>
+            <button data-setup="claude-desktop" class="setup-btn brutal-btn bg-white text-slate-900 px-3.5 py-1.5 text-xs font-bold">Claude Desktop</button>
+          </div>
+          <div class="relative">
+            <pre id="setup-code-block" class="overflow-x-auto bg-slate-950 text-cyan-300 p-4 font-mono text-xs leading-relaxed border-2 border-slate-900"></pre>
+            <button id="copy-setup-btn" class="brutal-btn absolute top-3 right-3 bg-white text-slate-900 px-2.5 py-1 text-[11px] font-bold">Copy</button>
+          </div>
+          <div class="flex flex-wrap gap-4 pt-2 text-xs font-bold">
+            <a href="https://github.com/kwizzlesurp10-ctrl/apexseo-geo-mcp#readme" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline flex items-center gap-1">
+              <span>GitHub README</span><i data-lucide="external-link" class="h-3.5 w-3.5"></i>
+            </a>
+            <a href="https://apexseo-geo-mcp.vercel.app/.well-known/security.txt" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:underline flex items-center gap-1">
+              <span>Trust Center (.well-known/security.txt)</span><i data-lucide="shield-check" class="h-3.5 w-3.5"></i>
+            </a>
+            <a href="https://apexseo-geo-mcp.vercel.app/privacy" target="_blank" rel="noopener noreferrer" class="text-slate-700 hover:underline flex items-center gap-1">
+              <span>Privacy Policy</span><i data-lucide="file-text" class="h-3.5 w-3.5"></i>
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const BASE_URL = 'https://apexseo-geo-mcp.vercel.app';
+
+    const AI_BOTS = [
+      { name: 'GPTBot', owner: 'OpenAI Training' },
+      { name: 'OAI-SearchBot', owner: 'OpenAI Search' },
+      { name: 'ChatGPT-User', owner: 'ChatGPT Live Fetch' },
+      { name: 'ClaudeBot', owner: 'Anthropic' },
+      { name: 'PerplexityBot', owner: 'Perplexity AI' },
+      { name: 'Google-Extended', owner: 'Google Gemini' },
+      { name: 'Bingbot', owner: 'Microsoft Copilot' },
+      { name: 'Applebot-Extended', owner: 'Apple Intelligence' },
+      { name: 'CCBot', owner: 'Common Crawl' }
+    ];
+
+    const MCP_TOOLS = [
+      {
+        id: 'geo_health',
+        method: 'GET /api/health',
+        price: 'FREE',
+        tier: 'free',
+        human: 'Checks live server uptime, MCP Streamable HTTP readiness, and crawler matrix availability.',
+        raw: 'Read-only, idempotent pre-flight health check returning uptime and crawler matrix status.'
+      },
+      {
+        id: 'geo_pricing',
+        method: 'GET /api/pricing',
+        price: 'FREE',
+        tier: 'free',
+        human: 'Returns live x402 USDC prices ($0.01–$0.05), Base Mainnet (eip155:8453) settlement address, and endpoints.',
+        raw: 'Returns currency (USDC), network (eip155:8453), payTo, and endpoints array.'
+      },
+      {
+        id: 'ai_crawler_audit',
+        method: 'POST /api/audit/crawlers',
+        price: '$0.01 USDC',
+        tier: 'paid',
+        human: 'Fetches /robots.txt, /llms.txt, /llms-full.txt, /sitemap.xml, and /.well-known/* for a 9-bot matrix + ICE plan.',
+        raw: 'Open-world live fetch returning origin, summary (0-100), robotsTxt, llmsTxt, sitemapXml, wellKnown, iceActionPlan.'
+      },
+      {
+        id: 'schema_citation_check',
+        method: 'POST /api/audit/schema',
+        price: '$0.01 USDC',
+        tier: 'paid',
+        human: 'Extracts and validates all embedded application/ld+json blocks for AI citation entity completeness.',
+        raw: 'Deterministic JSON-LD graph validator for Organization, WebSite, FAQPage, and Author entities.'
+      },
+      {
+        id: 'geo_page_audit',
+        method: 'POST /api/audit/page',
+        price: '$0.02 USDC',
+        tier: 'paid',
+        human: 'Analyzes a single URL for HTML structure, TTFB latency, answer-engine readability, and citation signals.',
+        raw: 'Single-URL GEO/AEO telemetry + ICE remediation action plan.'
+      },
+      {
+        id: 'geo_competitor_compare',
+        method: 'POST /api/audit/compare',
+        price: '$0.05 USDC',
+        tier: 'paid',
+        human: 'Benchmarks your domain against rival URLs across AI-crawler access, schema depth, and GEO score.',
+        raw: 'Multi-origin comparative benchmark returning score deltas and prioritized ICE fixes.'
+      }
+    ];
+
+    const SETUP_SNIPPETS = {
+      'claude-code': 'claude mcp add --transport http apexseo-geo-mcp https://apexseo-geo-mcp.vercel.app/mcp',
+      'cursor': JSON.stringify({ mcpServers: { 'apexseo-geo-mcp': { type: 'http', url: 'https://apexseo-geo-mcp.vercel.app/mcp' } } }, null, 2),
+      'vscode': JSON.stringify({ servers: { 'apexseo-geo-mcp': { type: 'http', url: 'https://apexseo-geo-mcp.vercel.app/mcp' } } }, null, 2),
+      'claude-desktop': JSON.stringify({ mcpServers: { 'apexseo-geo-mcp': { command: 'npx', args: ['-y', 'mcp-remote', 'https://apexseo-geo-mcp.vercel.app/mcp'] } } }, null, 2)
+    };
+
+    const state = {
+      activeView: 'telemetry',
+      rawMode: false,
+      catFilter: 'all',
+      activeSetup: 'claude-code',
+      botChart: null
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2200);
+    }
+
+    function copyText(text, label = 'Copied to clipboard') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (e) {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function switchView(viewId) {
+      state.activeView = viewId;
+      document.querySelectorAll('.workspace-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById('panel-' + viewId);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.side-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.view === viewId;
+        btn.className = isActive
+          ? 'side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 text-left text-xs font-bold border-2 border-slate-900 bg-blue-600 text-white shadow-[3px_3px_0px_#0f172a] transition-all'
+          : 'side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 text-left text-xs font-bold border-2 border-transparent hover:border-slate-900 text-slate-800 transition-all';
+      });
+
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar-nav').classList.add('hidden');
+      }
+      if (viewId === 'parser' && state.botChart) {
+        state.botChart.resize();
+      }
+    }
+
+    // ==================== LIVE ENDPOINT PROBE (ZERO MOCK) ====================
+    async function probeLiveEndpoints() {
+      const loader = document.getElementById('probe-loader');
+      const statusDot = document.getElementById('sidebar-status-dot');
+      const statusText = document.getElementById('sidebar-status-text');
+      loader.classList.remove('hidden');
+      statusDot.className = 'h-2 w-2 rounded-full bg-blue-600 live-dot';
+      statusText.textContent = 'Probing...';
+
+      // 1. Live GET /api/health
+      try {
+        const t0 = performance.now();
+        const res = await fetch(BASE_URL + '/api/health', { method: 'GET' });
+        const ms = Math.round(performance.now() - t0);
+        const text = await res.text();
+        let formatted = text;
+        try { formatted = JSON.stringify(JSON.parse(text), null, 2); } catch {}
+        document.getElementById('live-health-status').textContent = res.status + ' ' + (res.ok ? 'OK' : res.statusText);
+        document.getElementById('live-health-status').className = 'mt-2 font-mono text-2xl font-black ' + (res.ok ? 'text-emerald-700' : 'text-rose-600');
+        document.getElementById('live-health-latency').textContent = `Round-trip: ${ms} ms`;
+        document.getElementById('live-health-json').textContent = formatted;
+        statusDot.className = 'h-2 w-2 rounded-full bg-emerald-600 live-dot';
+        statusText.textContent = `Online (${ms}ms)`;
+      } catch (err) {
+        document.getElementById('live-health-status').textContent = 'Network / CORS';
+        document.getElementById('live-health-status').className = 'mt-2 font-mono text-xl font-black text-amber-700';
+        document.getElementById('live-health-latency').textContent = 'Run curl locally to inspect';
+        document.getElementById('live-health-json').textContent = `Live browser fetch failed: ${err.message}\n\nVerify directly:\ncurl -s ${BASE_URL}/api/health`;
+        statusDot.className = 'h-2 w-2 rounded-full bg-amber-500';
+        statusText.textContent = 'CORS Restricted';
+      }
+
+      // 2. Live GET /api/pricing
+      try {
+        const t0 = performance.now();
+        const res = await fetch(BASE_URL + '/api/pricing', { method: 'GET' });
+        const ms = Math.round(performance.now() - t0);
+        const text = await res.text();
+        let formatted = text;
+        try { formatted = JSON.stringify(JSON.parse(text), null, 2); } catch {}
+        document.getElementById('live-pricing-status').textContent = res.status + ' ' + (res.ok ? 'OK' : res.statusText);
+        document.getElementById('live-pricing-status').className = 'mt-2 font-mono text-2xl font-black ' + (res.ok ? 'text-blue-700' : 'text-rose-600');
+        document.getElementById('live-pricing-meta').textContent = `Round-trip: ${ms} ms`;
+        document.getElementById('live-pricing-json').textContent = formatted;
+      } catch (err) {
+        document.getElementById('live-pricing-status').textContent = 'Network / CORS';
+        document.getElementById('live-pricing-status').className = 'mt-2 font-mono text-xl font-black text-amber-700';
+        document.getElementById('live-pricing-meta').textContent = 'See curl command below';
+        document.getElementById('live-pricing-json').textContent = `Live browser fetch failed: ${err.message}\n\nVerify directly:\ncurl -s ${BASE_URL}/api/pricing`;
+      }
+
+      loader.classList.add('hidden');
+    }
+
+    // ==================== LIVE x402 POST DISPATCHER ====================
+    async function dispatchLiveX402() {
+      const targetUrl = document.getElementById('x402-target-url').value.trim();
+      const endpoint = document.getElementById('x402-endpoint-select').value;
+      const badge = document.getElementById('x402-http-badge');
+      const pre = document.getElementById('x402-response-pre');
+
+      badge.textContent = 'Dispatching...';
+      badge.className = 'font-mono text-xs font-bold px-2 py-0.5 bg-blue-100 text-blue-800 border border-slate-900';
+
+      try {
+        const t0 = performance.now();
+        const res = await fetch(BASE_URL + endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: targetUrl })
+        });
+        const ms = Math.round(performance.now() - t0);
+        const bodyText = await res.text();
+        let parsedBody = bodyText;
+        try { parsedBody = JSON.parse(bodyText); } catch {}
+
+        const headersObj = {};
+        res.headers.forEach((v, k) => { headersObj[k] = v; });
+
+        badge.textContent = `HTTP ${res.status} (${ms} ms)`;
+        badge.className = res.status === 402
+          ? 'font-mono text-xs font-bold px-2 py-0.5 bg-amber-300 text-slate-900 border border-slate-900'
+          : 'font-mono text-xs font-bold px-2 py-0.5 bg-emerald-300 text-slate-900 border border-slate-900';
+
+        pre.textContent = JSON.stringify({
+          endpoint: BASE_URL + endpoint,
+          httpStatus: res.status,
+          latencyMs: ms,
+          headers: headersObj,
+          body: parsedBody
+        }, null, 2);
+      } catch (err) {
+        badge.textContent = 'Fetch Error';
+        badge.className = 'font-mono text-xs font-bold px-2 py-0.5 bg-rose-200 text-rose-900 border border-slate-900';
+        pre.textContent = `Live POST failed (${err.message}).\n\nRun in terminal to inspect raw HTTP 402 x402 headers:\ncurl -i -X POST ${BASE_URL}${endpoint} \\\n  -H "Content-Type: application/json" \\\n  -d '{"url":"${targetUrl}"}'`;
+      }
+    }
+
+    // ==================== DETERMINISTIC ROBOTS.TXT PARSER ====================
+    function parseRobotsTxt(raw) {
+      const lines = raw.split(/\r?\n/);
+      let currentAgents = [];
+      const agentRules = {};
+
+      for (const rawLine of lines) {
+        const line = rawLine.split('#')[0].trim();
+        if (!line) continue;
+        const colonIdx = line.indexOf(':');
+        if (colonIdx === -1) continue;
+        const key = line.slice(0, colonIdx).trim().toLowerCase();
+        const val = line.slice(colonIdx + 1).trim();
+
+        if (key === 'user-agent') {
+          if (currentAgents.length && agentRules[currentAgents[currentAgents.length - 1]] !== undefined) {
+            currentAgents = [];
+          }
+          currentAgents.push(val);
+          if (!agentRules[val]) agentRules[val] = [];
+        } else if ((key === 'allow' || key === 'disallow') && currentAgents.length) {
+          for (const ag of currentAgents) {
+            if (!agentRules[ag]) agentRules[ag] = [];
+            agentRules[ag].push({ type: key, path: val });
+          }
+        }
+      }
+
+      const wildcardBlocked = (agentRules['*'] || []).some(r => r.type === 'disallow' && r.path === '/');
+
+      return AI_BOTS.map(bot => {
+        const specific = agentRules[bot.name];
+        let allowed = !wildcardBlocked;
+        if (specific && specific.length > 0) {
+          const hasDisallowRoot = specific.some(r => r.type === 'disallow' && r.path === '/');
+          const hasAllowRoot = specific.some(r => r.type === 'allow' && r.path === '/');
+          allowed = hasAllowRoot || !hasDisallowRoot;
+        }
+        return { ...bot, allowed };
+      });
+    }
+
+    function updateParserUI() {
+      const raw = document.getElementById('robots-editor').value;
+      const parsed = parseRobotsTxt(raw);
+      const allowedCount = parsed.filter(b => b.allowed).length;
+      const score = Math.round((allowedCount / AI_BOTS.length) * 100);
+
+      document.getElementById('parsed-bot-summary').textContent = `${allowedCount}/9 Allowed`;
+      document.getElementById('parser-score-text').innerHTML = `${score}<span class="text-lg text-slate-400">/100</span>`;
+      document.getElementById('parser-score-label').textContent = score >= 75 ? 'High AI Crawler Access' : score >= 45 ? 'Partial AI Access' : 'Restrictive Policy';
+
+      // Animate SVG gauge (circumference = 2 * pi * 40 = 251.2)
+      const circle = document.getElementById('gauge-circle');
+      circle.style.strokeDashoffset = (251.2 * (1 - score / 100)).toFixed(1);
+      circle.style.stroke = score >= 75 ? '#059669' : score >= 45 ? '#d97706' : '#dc2626';
+
+      const grid = document.getElementById('parsed-bots-grid');
+      grid.innerHTML = parsed.map(b => `
+        <button data-bot-toggle="${b.name}" class="brutal-btn p-3 text-left flex flex-col justify-between ${b.allowed ? 'bg-emerald-50' : 'bg-rose-50'}">
+          <div class="flex items-center justify-between gap-1 w-full">
+            <span class="font-mono text-xs font-bold text-slate-900 truncate">${b.name}</span>
+            <span class="font-mono text-[10px] font-black px-1.5 py-0.5 border border-slate-900 ${b.allowed ? 'bg-emerald-400 text-slate-900' : 'bg-rose-400 text-white'}">${b.allowed ? 'ALLOW' : 'BLOCK'}</span>
+          </div>
+          <span class="text-[11px] text-slate-600 mt-1">${b.owner}</span>
+        </button>
+      `).join('');
+
+      renderBotChart(allowedCount, AI_BOTS.length - allowedCount);
+    }
+
+    function toggleBotInEditor(botName) {
+      const editor = document.getElementById('robots-editor');
+      const parsed = parseRobotsTxt(editor.value);
+      const target = parsed.find(b => b.name === botName);
+      if (!target) return;
+      const newDirective = target.allowed ? 'Disallow: /' : 'Allow: /';
+
+      // Rebuild clean deterministic blocks preserving wildcard + updated bot rules
+      const lines = ['User-agent: *', 'Allow: /', ''];
+      parsed.forEach(b => {
+        const allow = b.name === botName ? !b.allowed : b.allowed;
+        if (!allow) {
+          lines.push(`User-agent: ${b.name}`, 'Disallow: /', '');
+        } else {
+          lines.push(`User-agent: ${b.name}`, 'Allow: /', '');
+        }
+      });
+      editor.value = lines.join('\n').trim();
+      updateParserUI();
+    }
+
+    function renderBotChart(allowed, blocked) {
+      const ctx = document.getElementById('botAccessChart');
+      if (!ctx) return;
+      const data = {
+        labels: ['Allowed AI Bots', 'Blocked AI Bots'],
+        datasets: [{
+          label: 'Bots',
+          data: [allowed, blocked],
+          backgroundColor: ['#059669', '#dc2626'],
+          borderColor: '#0f172a',
+          borderWidth: 2
+        }]
+      };
+      if (state.botChart) {
+        state.botChart.data = data;
+        state.botChart.update();
+      } else {
+        state.botChart = new Chart(ctx, {
+          type: 'bar',
+          data,
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 9, ticks: { stepSize: 1, color: '#0f172a', font: { family: 'JetBrains Mono' } }, grid: { color: '#e2e8f0' } },
+              x: { ticks: { color: '#0f172a', font: { family: 'Inter', weight: 'bold' } }, grid: { display: false } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    }
+
+    // ==================== CATALOG & SETUP ====================
+    function renderCatalog() {
+      const grid = document.getElementById('catalog-grid');
+      const items = MCP_TOOLS.filter(t => state.catFilter === 'all' || t.tier === state.catFilter);
+      grid.innerHTML = items.map(t => `
+        <div class="solid-card solid-card-interactive p-4 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-black text-slate-900">${t.id}</span>
+              <span class="font-mono text-[10px] font-black px-2 py-0.5 border border-slate-900 ${t.tier === 'free' ? 'bg-emerald-300 text-slate-900' : 'bg-blue-200 text-slate-900'}">${t.price}</span>
+            </div>
+            <p class="font-mono text-[11px] text-blue-700 font-semibold mt-1">${t.method}</p>
+            <p class="text-xs text-slate-700 mt-2 leading-relaxed">${state.rawMode ? t.raw : t.human}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSetup() {
+      document.getElementById('setup-code-block').textContent = SETUP_SNIPPETS[state.activeSetup];
+      document.querySelectorAll('.setup-btn').forEach(btn => {
+        const active = btn.dataset.setup === state.activeSetup;
+        btn.className = active
+          ? 'setup-btn brutal-btn bg-blue-600 text-white px-3.5 py-1.5 text-xs font-bold'
+          : 'setup-btn brutal-btn bg-white text-slate-900 px-3.5 py-1.5 text-xs font-bold';
+      });
+    }
+
+    // ==================== INIT ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      document.querySelectorAll('.side-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      document.getElementById('mobile-nav-toggle').addEventListener('click', () => {
+        document.getElementById('sidebar-nav').classList.toggle('hidden');
+      });
+
+      document.getElementById('mode-switch-btn').addEventListener('click', () => {
+        state.rawMode = !state.rawMode;
+        document.getElementById('mode-switch-label').textContent = state.rawMode ? 'RAW MCP' : 'HUMAN';
+        renderCatalog();
+      });
+
+      document.getElementById('probe-live-btn').addEventListener('click', probeLiveEndpoints);
+      document.getElementById('dispatch-x402-btn').addEventListener('click', dispatchLiveX402);
+
+      document.getElementById('copy-health-json').addEventListener('click', () => copyText(document.getElementById('live-health-json').textContent, 'Health JSON copied'));
+      document.getElementById('copy-pricing-json').addEventListener('click', () => copyText(document.getElementById('live-pricing-json').textContent, 'Pricing JSON copied'));
+      document.getElementById('copy-robots-output').addEventListener('click', () => copyText(document.getElementById('robots-editor').value, 'robots.txt copied'));
+      document.getElementById('copy-setup-btn').addEventListener('click', () => copyText(document.getElementById('setup-code-block').textContent, 'Client config copied'));
+
+      document.getElementById('robots-editor').addEventListener('input', updateParserUI);
+      document.getElementById('parsed-bots-grid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-bot-toggle]');
+        if (btn) toggleBotInEditor(btn.dataset.botToggle);
+      });
+      document.getElementById('allow-all-bots-btn').addEventListener('click', () => {
+        const lines = ['User-agent: *', 'Allow: /', ''];
+        AI_BOTS.forEach(b => lines.push(`User-agent: ${b.name}`, 'Allow: /', ''));
+        document.getElementById('robots-editor').value = lines.join('\n').trim();
+        updateParserUI();
+        showToast('All 9 AI bots allowed');
+      });
+
+      document.querySelectorAll('.cat-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.catFilter = btn.dataset.catFilter;
+          document.querySelectorAll('.cat-filter-btn').forEach(b => {
+            b.className = b.dataset.catFilter === state.catFilter
+              ? 'cat-filter-btn brutal-btn bg-slate-900 text-white px-3 py-1 text-xs font-bold'
+              : 'cat-filter-btn brutal-btn bg-white text-slate-900 px-3 py-1 text-xs font-bold';
+          });
+          renderCatalog();
+        });
+      });
+
+      document.querySelectorAll('.setup-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeSetup = btn.dataset.setup;
+          renderSetup();
+        });
+      });
+
+      updateParserUI();
+      renderCatalog();
+      renderSetup();
+      probeLiveEndpoints();
+    });
+  </script>
+</body>
+</html>
