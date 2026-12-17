@@ -62,6 +62,12 @@ docker build -t apexseo-geo-mcp .
 docker run -i --rm apexseo-geo-mcp
 ```
 
+## Payment Model (by design — no commerce/quota/tool-credit module)
+
+`apexseo-geo-mcp` is deliberately **keyless per-call x402**: each audit is paid directly in USDC on Base per call via the CDP facilitator. There are no buyer accounts, tool-credit balances, quotas, or idempotency keys, and no operator `/ledger` endpoints. Its Redis footprint is limited to **analytics and settlement** on the shared DB (`wondrous-piranha-162827`), namespaced `apexseo:calls:*`, `apexseo:daily:*`, `apexseo:settled:atomic_usdc`, and `apexseo:recent:txns`.
+
+Contrast with the sibling service `alpha-sentinel-mcp`, which runs a full commerce module on the same shared DB (`quota:*`, tool credits, idempotency keys, revenue ledger) because its model has accounts and call quotas. The apexseo difference is a **product-model choice, not an operational gap** — apexseo's shared-DB wiring, per-repo key prefixes, telemetry (`redisConnected:true`), and settlement ledger are live and verified (e.g. `apexseo:settled:atomic_usdc` and `apexseo:recent:txns` increment on agentcash-funded settlements). Revisit adding commerce primitives only if apexseo ever adopts per-buyer accounts or call quotas.
+
 ## Security & Protocol Guarantees
 
 - **Strict SSRF Protection (`lib/ssrf.ts`)**: Blocks loopback, RFC 1918 private subnets, carrier-grade NAT, link-local / cloud IMDS (`169.254.169.254`), ULA/IPv6 private ranges, DNS-rebinding lookups, embedded URL credentials, redirect hops to private IPs (max 5 redirects), and streams with a 2 MiB body cap + 8s timeout.
