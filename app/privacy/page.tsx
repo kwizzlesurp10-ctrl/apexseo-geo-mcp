@@ -10,6 +10,9 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <main className="container">
+      <p style={{ marginBottom: "0.75rem" }}>
+        <a href="/">← Back to ApexSEO Console</a>
+      </p>
       <h1>Privacy Policy — ApexSEO GEO &amp; AI-Crawler Audit MCP</h1>
       <p style={{ color: "var(--muted)" }}>
         Effective Date: 2026-11-20 · Operator: {CANONICAL_BRAND.author} ({CANONICAL_BRAND.org})

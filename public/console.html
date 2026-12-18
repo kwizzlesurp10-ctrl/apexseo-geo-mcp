@@ -3,7 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ApexSEO — GEO & AI-Crawler Audit MCP (Architectural Console)</title>
+  <title>ApexSEO — GEO &amp; AI-Crawler Audit MCP (Architectural Console)</title>
+  <meta name="description" content="Keyless Base Mainnet USDC x402 MCP &amp; HTTP audit suite for AI-crawler readiness (12-bot robots.txt / llms.txt), GEO/AEO scoring, JSON-LD citation completeness, and competitor benchmarks." />
+  <link rel="canonical" href="https://apexseo-geo-mcp.vercel.app/" />
+  <link rel="icon" href="/icon.png" type="image/png" />
+  <meta property="og:title" content="ApexSEO — GEO &amp; AI-Crawler Audit MCP" />
+  <meta property="og:description" content="Pay-per-call ($0.01–$0.05 Base USDC via x402 v2) Technical SEO, AI-crawler, GEO/AEO &amp; JSON-LD citation auditor with Streamable HTTP MCP and A2A discovery." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://apexseo-geo-mcp.vercel.app/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ApexSEO — GEO &amp; AI-Crawler Audit MCP" />
+  <meta name="twitter:description" content="Keyless Base Mainnet USDC x402 MCP &amp; HTTP audit suite for 12-bot AI-crawler readiness, GEO/AEO scoring, and JSON-LD citation checks." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://apexseo-geo-mcp.vercel.app/#organization",
+        "name": "Keith S. · kwizzlesurp.com · Sevtech · Dragon&PandaDuo",
+        "url": "https://kwizzlesurp.com",
+        "email": "kwizzlesurp10@gmail.com"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://apexseo-geo-mcp.vercel.app/#software",
+        "name": "ApexSEO GEO & AI-Crawler Audit MCP",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "All",
+        "softwareVersion": "0.1.2",
+        "url": "https://apexseo-geo-mcp.vercel.app/",
+        "publisher": { "@id": "https://apexseo-geo-mcp.vercel.app/#organization" },
+        "description": "Keyless Base Mainnet USDC x402 MCP & HTTP audit suite for AI-crawler readiness (robots.txt/llms.txt), GEO/AEO page scoring, JSON-LD citation completeness, and competitor benchmarks."
+      },
+      {
+        "@type": "WebAPI",
+        "@id": "https://apexseo-geo-mcp.vercel.app/#webapi",
+        "name": "ApexSEO GEO & AI-Crawler Audit API",
+        "documentation": "https://apexseo-geo-mcp.vercel.app/openapi.json",
+        "provider": { "@id": "https://apexseo-geo-mcp.vercel.app/#organization" }
+      }
+    ]
+  }
+  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -136,7 +178,7 @@
             <span class="font-mono text-[10px] opacity-60">02</span>
           </button>
           <button data-view="parser" class="side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 text-left text-xs font-bold border-2 border-transparent hover:border-slate-900 text-slate-800 transition-all">
-            <span class="flex items-center gap-2.5"><i data-lucide="bot" class="h-4 w-4"></i>robots.txt &amp; 9-Bot Parser</span>
+            <span class="flex items-center gap-2.5"><i data-lucide="bot" class="h-4 w-4"></i>robots.txt &amp; 12-Bot Parser</span>
             <span class="font-mono text-[10px] opacity-60">03</span>
           </button>
           <button data-view="catalog" class="side-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 text-left text-xs font-bold border-2 border-transparent hover:border-slate-900 text-slate-800 transition-all">
@@ -282,11 +324,11 @@
           <div class="lg:col-span-7 solid-card p-5 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-slate-900 pb-3">
               <div>
-                <h2 class="text-lg font-black text-slate-900">Deterministic robots.txt &amp; 9-Bot Analyzer</h2>
+                <h2 class="text-lg font-black text-slate-900">Deterministic robots.txt &amp; 12-Bot Analyzer</h2>
                 <p class="text-xs text-slate-600">Paste any real <code class="font-mono">robots.txt</code> or toggle bots below—100% deterministic client-side parsing.</p>
               </div>
               <div class="flex gap-2">
-                <button id="allow-all-bots-btn" class="brutal-btn bg-emerald-500 text-white px-2.5 py-1 text-[11px] font-bold">Allow All 9</button>
+                <button id="allow-all-bots-btn" class="brutal-btn bg-emerald-500 text-white px-2.5 py-1 text-[11px] font-bold">Allow All 12</button>
                 <button id="copy-robots-output" class="brutal-btn bg-white text-slate-900 px-2.5 py-1 text-[11px] font-bold">Copy robots.txt</button>
               </div>
             </div>
@@ -372,16 +414,35 @@ Disallow: /</textarea>
             <pre id="setup-code-block" class="overflow-x-auto bg-slate-950 text-cyan-300 p-4 font-mono text-xs leading-relaxed border-2 border-slate-900"></pre>
             <button id="copy-setup-btn" class="brutal-btn absolute top-3 right-3 bg-white text-slate-900 px-2.5 py-1 text-[11px] font-bold">Copy</button>
           </div>
-          <div class="flex flex-wrap gap-4 pt-2 text-xs font-bold">
+          <div class="flex flex-wrap gap-3 pt-2 text-xs font-bold">
             <a href="https://github.com/kwizzlesurp10-ctrl/apexseo-geo-mcp#readme" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline flex items-center gap-1">
               <span>GitHub README</span><i data-lucide="external-link" class="h-3.5 w-3.5"></i>
             </a>
-            <a href="https://apexseo-geo-mcp.vercel.app/.well-known/security.txt" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:underline flex items-center gap-1">
-              <span>Trust Center (.well-known/security.txt)</span><i data-lucide="shield-check" class="h-3.5 w-3.5"></i>
+            <a href="/.well-known/x402" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">.well-known/x402</a>
+            <a href="/.well-known/agent-card.json" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">agent-card.json</a>
+            <a href="/.well-known/funding.json" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">funding.json</a>
+            <a href="/openapi.json" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">openapi.json</a>
+            <a href="/llms.txt" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">llms.txt</a>
+            <a href="/llms-full.txt" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">llms-full.txt</a>
+            <a href="/agents.txt" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">agents.txt</a>
+            <a href="/server.json" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">server.json</a>
+            <a href="/.well-known/security.txt" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:underline flex items-center gap-1">
+              <span>security.txt</span><i data-lucide="shield-check" class="h-3.5 w-3.5"></i>
             </a>
-            <a href="https://apexseo-geo-mcp.vercel.app/privacy" target="_blank" rel="noopener noreferrer" class="text-slate-700 hover:underline flex items-center gap-1">
+            <a href="/privacy" class="text-slate-700 hover:underline flex items-center gap-1">
               <span>Privacy Policy</span><i data-lucide="file-text" class="h-3.5 w-3.5"></i>
             </a>
+          </div>
+          <div class="border-t-2 border-slate-900 pt-3 mt-2 text-[11px] text-slate-700 space-y-1.5">
+            <p class="font-mono">
+              <strong>Settlement (Base eip155:8453):</strong>
+              payTo <a href="https://basescan.org/address/0x0d25A44f74868eCE53B305C97139CF4B62963410" target="_blank" rel="noopener noreferrer" class="text-blue-700 underline">0x0d25A44f74868eCE53B305C97139CF4B62963410</a> ·
+              USDC <a href="https://basescan.org/token/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener noreferrer" class="text-blue-700 underline">0x8335…2913</a> ·
+              <a href="https://www.x402scan.com" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline">x402scan / Coinbase Bazaar</a> · AgentCash CLI supported
+            </p>
+            <p>
+              Operated by <strong>Keith S.</strong> · <a href="https://kwizzlesurp.com" target="_blank" rel="noopener noreferrer" class="text-blue-700 underline">kwizzlesurp.com</a> · Sevtech · Dragon&amp;PandaDuo · <a href="mailto:kwizzlesurp10@gmail.com" class="text-blue-700 underline">kwizzlesurp10@gmail.com</a> · Minneapolis, MN, USA
+            </p>
           </div>
         </div>
       </section>
@@ -390,18 +451,23 @@ Disallow: /</textarea>
   </div>
 
   <script>
-    const BASE_URL = 'https://apexseo-geo-mcp.vercel.app';
+    const BASE_URL = (window.location.origin && window.location.origin.startsWith('http'))
+      ? window.location.origin
+      : 'https://apexseo-geo-mcp.vercel.app';
 
     const AI_BOTS = [
       { name: 'GPTBot', owner: 'OpenAI Training' },
       { name: 'OAI-SearchBot', owner: 'OpenAI Search' },
       { name: 'ChatGPT-User', owner: 'ChatGPT Live Fetch' },
       { name: 'ClaudeBot', owner: 'Anthropic' },
+      { name: 'Claude-Web', owner: 'Anthropic Web' },
       { name: 'PerplexityBot', owner: 'Perplexity AI' },
+      { name: 'Googlebot', owner: 'Google Search' },
       { name: 'Google-Extended', owner: 'Google Gemini' },
       { name: 'Bingbot', owner: 'Microsoft Copilot' },
       { name: 'Applebot-Extended', owner: 'Apple Intelligence' },
-      { name: 'CCBot', owner: 'Common Crawl' }
+      { name: 'CCBot', owner: 'Common Crawl' },
+      { name: 'meta-externalagent', owner: 'Meta AI' }
     ];
 
     const MCP_TOOLS = [
@@ -593,10 +659,13 @@ Disallow: /</textarea>
 
       try {
         const t0 = performance.now();
+        const requestPayload = endpoint === '/api/audit/compare'
+          ? { targetUrl, competitorUrls: ['https://example.org'] }
+          : { url: targetUrl };
         const res = await fetch(BASE_URL + endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: targetUrl })
+          body: JSON.stringify(requestPayload)
         });
         const ms = Math.round(performance.now() - t0);
         const bodyText = await res.text();
@@ -814,7 +883,7 @@ Disallow: /</textarea>
         AI_BOTS.forEach(b => lines.push(`User-agent: ${b.name}`, 'Allow: /', ''));
         document.getElementById('robots-editor').value = lines.join('\n').trim();
         updateParserUI();
-        showToast('All 9 AI bots allowed');
+        showToast('All 12 AI bots allowed');
       });
 
       document.querySelectorAll('.cat-filter-btn').forEach(btn => {

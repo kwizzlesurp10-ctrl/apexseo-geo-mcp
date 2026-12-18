@@ -7,7 +7,7 @@ export function buildMcpServerCard(requestOrigin?: string) {
   return {
     name: "io.github.kwizzlesurp10-ctrl/apexseo-geo-mcp",
     title: "ApexSEO GEO & AI-Crawler Audit MCP",
-    version: "0.1.1",
+    version: "0.1.2",
     description:
       "Keyless Base USDC x402 MCP & HTTP audit suite for AI-crawler readiness (robots.txt/llms.txt), GEO/AEO page scoring, JSON-LD citation completeness, and competitor benchmarks.",
     protocolVersion: "2025-03-26",
@@ -82,6 +82,11 @@ export function buildWellKnownX402(requestOrigin?: string) {
       mcpStreamableHttp: `${cfg.publicBaseUrl}/mcp`,
       openapi: `${cfg.publicBaseUrl}/openapi.json`,
       llmsTxt: `${cfg.publicBaseUrl}/llms.txt`,
+      llmsFullTxt: `${cfg.publicBaseUrl}/llms-full.txt`,
+      agentsTxt: `${cfg.publicBaseUrl}/agents.txt`,
+      agentCard: `${cfg.publicBaseUrl}/.well-known/agent-card.json`,
+      funding: `${cfg.publicBaseUrl}/.well-known/funding.json`,
+      serverJson: `${cfg.publicBaseUrl}/server.json`,
     },
     resources: GEO_TOOL_CATALOG.map((t) => ({
       name: t.name,
@@ -105,7 +110,11 @@ export function buildAgentCard(requestOrigin?: string) {
     description:
       "Autonomous Technical SEO, AI Search (GEO/AEO), robots.txt/llms.txt & JSON-LD citation auditor powered by ApexSEO Elite v2026.6.",
     url: cfg.publicBaseUrl,
-    version: "0.1.0",
+    version: "0.1.2",
+    protocolVersion: "0.3.0",
+    documentationUrl: `${cfg.publicBaseUrl}/llms.txt`,
+    defaultInputModes: ["application/json", "text/plain"],
+    defaultOutputModes: ["application/json"],
     provider: {
       organization: CANONICAL_BRAND.org,
       url: CANONICAL_BRAND.website,
@@ -116,6 +125,19 @@ export function buildAgentCard(requestOrigin?: string) {
       pushNotifications: false,
       mcpStreamableHttp: `${cfg.publicBaseUrl}/mcp`,
       x402Payments: true,
+    },
+    links: {
+      x402: `${cfg.publicBaseUrl}/.well-known/x402`,
+      agentCard: `${cfg.publicBaseUrl}/.well-known/agent-card.json`,
+      agentsJson: `${cfg.publicBaseUrl}/.well-known/agents.json`,
+      agentsTxt: `${cfg.publicBaseUrl}/agents.txt`,
+      mcp: `${cfg.publicBaseUrl}/mcp`,
+      openapi: `${cfg.publicBaseUrl}/openapi.json`,
+      llmsTxt: `${cfg.publicBaseUrl}/llms.txt`,
+      llmsFullTxt: `${cfg.publicBaseUrl}/llms-full.txt`,
+      funding: `${cfg.publicBaseUrl}/.well-known/funding.json`,
+      serverJson: `${cfg.publicBaseUrl}/server.json`,
+      health: `${cfg.publicBaseUrl}/health`,
     },
     skills: GEO_TOOL_CATALOG.map((t) => ({
       id: t.name,
@@ -194,7 +216,7 @@ export function buildOpenApiSpec(requestOrigin?: string) {
     openapi: "3.1.0",
     info: {
       title: "ApexSEO GEO & AI-Crawler Audit API",
-      version: "0.1.0",
+      version: "0.1.2",
       description:
         "Keyless live-site AI crawler (robots.txt / llms.txt), GEO/AEO readiness, JSON-LD entity citation completeness, and competitor benchmark API payable per call in Base USDC via x402 v2.",
       "x-guidance":
@@ -229,9 +251,13 @@ export function buildLlmsTxt(requestOrigin?: string): string {
 ## MCP & Agent Discovery
 
 - [Streamable HTTP MCP Endpoint](${cfg.publicBaseUrl}/mcp): MCP JSON-RPC 2.0 + Server Card manifest on GET
+- [Official MCP Registry Manifest](${cfg.publicBaseUrl}/server.json): MCP Registry server.json (schema 2025-12-11)
 - [OpenAPI 3.1 + x-payment-info Spec](${cfg.publicBaseUrl}/openapi.json): Machine-readable API and x402 pricing contract
 - [x402 Resource Manifest](${cfg.publicBaseUrl}/.well-known/x402): x402 v2 settlement and tool directory
+- [Funding Manifest](${cfg.publicBaseUrl}/.well-known/funding.json): Base Mainnet USDC settlement address
 - [Agent Card](${cfg.publicBaseUrl}/.well-known/agent-card.json): A2A capability descriptor
+- [Agents Permissions](${cfg.publicBaseUrl}/agents.txt): Crawler permissions and payment metadata
+- [Full LLM Technical Reference](${cfg.publicBaseUrl}/llms-full.txt): Complete schemas, examples, and settlement rules
 
 ## Endpoints & Pricing
 
@@ -275,4 +301,74 @@ export function buildFundingJson(requestOrigin?: string) {
       },
     ],
   };
+}
+
+
+export function buildAgentsTxt(requestOrigin?: string): string {
+  const cfg = getPaymentConfig(requestOrigin);
+  return [
+    "# agents.txt for apexseo-geo-mcp",
+    "User-agent: *",
+    "Allow: /",
+    "Allow: /.well-known/",
+    "Allow: /llms.txt",
+    "Allow: /llms-full.txt",
+    "Allow: /agents.txt",
+    "Allow: /openapi.json",
+    "Allow: /server.json",
+    "Allow: /mcp",
+    "Allow: /health",
+    "Allow: /api/health",
+    "Allow: /api/pricing",
+    "Allow: /privacy",
+    "",
+    "# Agent Protocol Endpoints",
+    `Agent-Card: ${cfg.publicBaseUrl}/.well-known/agent-card.json`,
+    `Agents-Json: ${cfg.publicBaseUrl}/.well-known/agents.json`,
+    `MCP: ${cfg.publicBaseUrl}/mcp`,
+    `Catalog: ${cfg.publicBaseUrl}/.well-known/x402`,
+    `OpenAPI: ${cfg.publicBaseUrl}/openapi.json`,
+    `LLMS-Txt: ${cfg.publicBaseUrl}/llms.txt`,
+    `LLMS-Full: ${cfg.publicBaseUrl}/llms-full.txt`,
+    `Funding: ${cfg.publicBaseUrl}/.well-known/funding.json`,
+    "",
+    "# Settlement & Payment Details",
+    "Payment-Protocol: x402",
+    "Payment-Version: 2",
+    `Payment-Network: ${cfg.network}`,
+    `Payment-Asset: ${cfg.usdcAsset}`,
+    `Pay-To: ${cfg.payTo}`,
+    `Operator: ${CANONICAL_BRAND.author} · ${CANONICAL_BRAND.org}`,
+    `Contact: ${CANONICAL_BRAND.email}`,
+    "",
+  ].join("\n");
+}
+
+export function buildLlmsFullTxt(requestOrigin?: string): string {
+  const cfg = getPaymentConfig(requestOrigin);
+  const toolSections = GEO_TOOL_CATALOG.map((t) =>
+    [
+      `### ${t.title} (\`${t.name}\`)`,
+      `- Route: \`${t.method} ${cfg.publicBaseUrl}${t.routePath}\``,
+      `- Price: ${t.isFree ? "FREE" : `${t.priceUsd} USDC (${t.amountAtomic} atomic on ${cfg.network})`}`,
+      `- Description: ${t.description}`,
+      `- Example Input: \`${JSON.stringify(t.exampleInput)}\``,
+      "",
+    ].join("\n"),
+  ).join("\n");
+
+  return [
+    buildLlmsTxt(requestOrigin).trimEnd(),
+    "",
+    "## Complete Tool Reference & Input Examples",
+    "",
+    toolSections,
+    "## Payment & Verification",
+    `- Network: ${cfg.network} (Base Mainnet, chainId 8453)`,
+    `- Asset: ${cfg.usdcAsset} (USDC, 6 decimals)`,
+    `- PayTo: ${cfg.payTo} (https://basescan.org/address/${cfg.payTo})`,
+    "- Headers: PAYMENT-REQUIRED (challenge), PAYMENT-SIGNATURE (authorization), PAYMENT-RESPONSE (receipt)",
+    "- AgentCash CLI: `npx agentcash@latest fetch https://apexseo-geo-mcp.vercel.app/api/audit/crawlers -m POST --payment-network base --payment-protocol x402 -b '{\"url\":\"https://example.com\"}'`",
+    "",
+  ].join("\n");
 }
